@@ -1,0 +1,27 @@
+*** lib/cf-socket.c.before-errno47	Mon Feb 13 16:37:04 2023
+--- lib/cf-socket.c	Sun Dec  6 13:54:40 2026
+***************
+*** 895,907 ****
+    /* store remote address and port used in this connection attempt */
+    if(!Curl_addr2string(&ctx->addr.sa_addr, ctx->addr.addrlen,
+                         ctx->r_ip, &ctx->r_port)) {
+!     char buffer[STRERROR_LEN];
+! 
+!     ctx->error = errno;
+!     /* malformed address or bug in inet_ntop, try next address */
+!     failf(data, "sa_addr inet_ntop() failed with errno %d: %s",
+!           errno, Curl_strerror(errno, buffer, sizeof(buffer)));
+!     return CURLE_FAILED_INIT;
+    }
+    return CURLE_OK;
+  }
+--- 895,903 ----
+    /* store remote address and port used in this connection attempt */
+    if(!Curl_addr2string(&ctx->addr.sa_addr, ctx->addr.addrlen,
+                         ctx->r_ip, &ctx->r_port)) {
+!     strcpy(ctx->r_ip, "remote-host");
+!     ctx->r_port = ntohs(
+!       ((struct sockaddr_in *)(void *)&ctx->addr.sa_addr)->sin_port);
+    }
+    return CURLE_OK;
+  }

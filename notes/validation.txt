@@ -1,0 +1,40 @@
+curl 7.88.1 for Tru64 UNIX V5.1B / Alpha EV56
+
+Compiler:
+GCC 4.9.4
+-O2 -mcpu=ev56
+-std=gnu11
+
+TLS:
+OpenSSL 3.5.10
+CA bundle: /usr/local/share/cacert.pem
+
+Tru64 compatibility issue:
+Curl_addr2string() fails during IPv4 address string conversion with
+errno 47 (EAFNOSUPPORT).
+
+Observed failure:
+sa_addr inet_ntop() failed with errno 47
+connect to port 0 failed
+
+Workaround:
+If Curl_addr2string() fails in set_remote_ip(), retain the valid
+sockaddr, use "remote-host" for the display string, and recover the
+remote port directly from sockaddr_in.sin_port using ntohs().
+
+Validated:
+GitHub:
+TLSv1.3 / TLS_AES_128_GCM_SHA256
+certificate verification: OK
+HTTP/1.1 200 OK
+
+Microsoft login:
+TLSv1.3 / TLS_AES_256_GCM_SHA384
+certificate verification: OK
+HTTP/1.1 200 OK
+
+Microsoft Graph:
+TLSv1.3 / TLS_AES_256_GCM_SHA384
+certificate verification: OK
+Microsoft Graph endpoint reached successfully.
+HEAD / returned HTTP 405 Method Not Allowed as expected for that request.
