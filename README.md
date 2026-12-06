@@ -1,10 +1,10 @@
 # curl 7.88.1 for Tru64 UNIX V5.1B / Alpha
 
-Native build, compatibility patch, runtime validation, and portable package
+Native build, Tru64 compatibility patch, TLS validation, and portable package
 of curl 7.88.1 for Tru64 UNIX V5.1B on Alpha.
 
 This port was built and validated natively on a physical Alpha600-class
-EV56 system using GCC 4.9.4, OpenSSL 3.5.10, and zlib 1.2.8.
+EV56 system using GCC 4.9.4, OpenSSL 3.5.10, and zlib 1.4.
 
 The purpose of this port is to provide a modern HTTPS-capable curl/libcurl
 environment for Tru64 while preserving the existing operating system and
@@ -17,13 +17,14 @@ older software installations.
 - Compiler: GCC 4.9.4
 - CPU target: Alpha EV56
 - OpenSSL 3.5.10 backend: enabled
-- zlib 1.2.8: enabled
+- zlib 1.4: enabled
 - TLS 1.3: verified
 - Public CA certificate verification: verified
 - GitHub HTTPS: verified
 - Microsoft identity platform HTTPS: verified
 - Microsoft Graph HTTPS connectivity: verified
-- Portable runtime tree: created and connectivity-tested
+- Portable runtime tree: rebuilt with zlib 1.4
+- Portable archive: created
 
 ## Validated environment
 
@@ -34,7 +35,7 @@ older software installations.
 - curl 7.88.1
 - libcurl 7.88.1
 - OpenSSL 3.5.10
-- zlib 1.2.8
+- zlib 1.4
 
 Compiler target:
 
@@ -42,28 +43,28 @@ Compiler target:
 
 Compiler flags:
 
-    -O2 -mcpu=ev56 -D_POSIX_PII_SOCKET
+    -O2 -mcpu=ev56
 
 ## Installed version
 
 The validated installation is located under:
 
-    /usr/local/curl7881-ssl35
+    /usr/local/curl7881-ssl35-zlib14
 
 Version output:
 
-    curl 7.88.1 (alphaev56-dec-osf5.1b) libcurl/7.88.1 OpenSSL/3.5.10 zlib/1.2.8
+    curl 7.88.1 (alphaev56-dec-osf5.1b) libcurl/7.88.1 OpenSSL/3.5.10 zlib/1.4
 
-The previous curl installation was preserved separately rather than
-overwritten during validation.
+The default /usr/local/bin/curl symlink was updated to point to this
+installation after validation.
 
 ## Build configuration
 
 The successful configuration uses:
 
-    --prefix=/usr/local/curl7881-ssl35
+    --prefix=/usr/local/curl7881-ssl35-zlib14
     --with-openssl=/usr/local/ssl35
-    --with-zlib=/usr/local
+    --with-zlib=/usr/local/zlib14
     --disable-threaded-resolver
     --disable-ipv6
     --disable-ldap
@@ -72,9 +73,9 @@ The successful configuration uses:
 Environment:
 
     CC=/usr/local/gcc494/bin/gcc
-    CFLAGS="-O2 -mcpu=ev56 -D_POSIX_PII_SOCKET"
-    CPPFLAGS="-I/usr/local/ssl35/include -I/usr/local/include"
-    LDFLAGS="-L/usr/local/ssl35/lib -L/usr/local/lib"
+    CFLAGS="-O2 -mcpu=ev56"
+    CPPFLAGS="-D_POSIX_PII_SOCKET -I/usr/local/ssl35/include -I/usr/local/zlib14/include"
+    LDFLAGS="-L/usr/local/ssl35/lib -L/usr/local/zlib14/lib -Wl,-rpath,/usr/local/zlib14/lib"
     LIBS="-lpthread -lrt -lm"
 
 Configure cache overrides:
@@ -129,7 +130,7 @@ The compatibility change is preserved in:
 
 ### GitHub
 
-A live HTTPS connection completed successfully with:
+The zlib 1.4 build completed a live HTTPS connection with:
 
     TLSv1.3
     TLS_AES_128_GCM_SHA256
@@ -158,12 +159,8 @@ A HEAD request to the Graph root endpoint returned:
     HTTP/1.1 405 Method Not Allowed
 
 This is an application-level response to the HEAD request rather than a
-TLS or network failure. Microsoft Graph returned normal request and
-diagnostic headers from the Japan East service.
-
-The detailed validation record is preserved in:
-
-    notes/validation.txt
+TLS or network failure. Microsoft Graph returned normal diagnostic headers
+from the Japan East service.
 
 ## CA trust
 
@@ -178,7 +175,7 @@ Public CA verification was enabled during HTTPS validation.
 The installed curl executable uses:
 
 - libcurl.so.4
-- libz.so.1.2.8
+- libz.so.1.4
 - Tru64 libpthread.so
 - Tru64 librt.so
 - Tru64 libm.so
@@ -194,19 +191,26 @@ dependencies.
 
 ## Portable runtime
 
-A portable runtime tree was created containing:
+The portable runtime tree contains:
 
 - curl 7.88.1
 - libcurl 7.88.1
 - libgcc_s.so.1 from GCC 4.9.4
-- zlib 1.2.8 runtime
+- zlib 1.4 runtime
 - CA certificate bundle
+- required license material
 
-The portable tree was tested directly using its bundled runtime library
-path and CA certificate bundle.
+The rebuilt portable archive is:
 
-The portable tree successfully reached Microsoft Graph over HTTPS and
-received a normal Microsoft Graph HTTP response.
+    curl-7.88.1-tru64-alphaev56-portable.tar.gz
+
+SHA256:
+
+    b6724531a2760613f689691644787fe7422b2f84eb639b3413592b15fe099927
+
+The portable runtime tree and archive were rebuilt with zlib 1.4.
+Direct connectivity testing of the rebuilt portable tree has not yet
+been recorded.
 
 ## Repository contents
 

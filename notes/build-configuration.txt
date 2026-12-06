@@ -2,20 +2,20 @@ curl 7.88.1
 Tru64 UNIX V5.1B / Alpha EV56
 GCC 4.9.4
 OpenSSL 3.5.10
-zlib 1.2.8
+zlib 1.4
 
---prefix=/usr/local/curl7881-ssl35
+--prefix=/usr/local/curl7881-ssl35-zlib14
 --with-openssl=/usr/local/ssl35
---with-zlib=/usr/local
+--with-zlib=/usr/local/zlib14
 --disable-threaded-resolver
 --disable-ipv6
 --disable-ldap
 --disable-manual
 
 CC=/usr/local/gcc494/bin/gcc
-CFLAGS="-O2 -mcpu=ev56 -D_POSIX_PII_SOCKET"
-CPPFLAGS="-I/usr/local/ssl35/include -I/usr/local/include"
-LDFLAGS="-L/usr/local/ssl35/lib -L/usr/local/lib"
+CFLAGS="-O2 -mcpu=ev56"
+CPPFLAGS="-D_POSIX_PII_SOCKET -I/usr/local/ssl35/include -I/usr/local/zlib14/include"
+LDFLAGS="-L/usr/local/ssl35/lib -L/usr/local/zlib14/lib -Wl,-rpath,/usr/local/zlib14/lib"
 LIBS="-lpthread -lrt -lm"
 
 ac_cv_func_inet_ntop=no
