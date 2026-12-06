@@ -62,9 +62,9 @@ Do not treat the curl license as applying to libgcc_s.so.1.
 
 The portable runtime package may contain:
 
-    libz.so.1.2.8
+    libz.so.1.4
 
-This library is from zlib 1.2.8.
+This library is from zlib 1.4.
 
 zlib is a separate upstream project and retains its own copyright and
 license terms.
